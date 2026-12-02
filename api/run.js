@@ -1,15 +1,15 @@
 const {timingSafeEqual}=require('node:crypto');
-const ORIGIN='https://khoinekbayyyy-max.github.io';
+const ORIGINS=new Set(['https://khoinekbayyyy-max.github.io','https://xuong-kien-truc-ai.vercel.app']);
 const MAX_BYTES=3*1024*1024;
 const roles={coordinator:'Điều phối: đọc đề, lập bảng yêu cầu và tiêu chí chấm, xác định dữ liệu thiếu, đề xuất nhân viên và nhiệm vụ, thứ tự phụ thuộc, đầu ra và điều kiện dừng. Không tự phân công hay phê duyệt.',research:'Nghiên cứu: phân tích nguồn và bối cảnh; không bịa nguồn.',concept:'Concept: đề xuất phương án và tiêu chí so sánh.',function:'Công năng: phân tích diện tích, tiếp cận, luồng đi.',climate:'Bền vững: khí hậu, môi trường, kiểm chứng giả định.',technical:'Kỹ thuật: kết cấu và thi công sơ bộ, nêu giới hạn.',critic:'Phản biện: rà soát độc lập, tìm lỗi, bằng chứng còn thiếu.',presentation:'Trình bày: đề xuất diagram, portfolio và thuyết minh.'};
 const mime={pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',doc:'application/msword',txt:'text/plain',md:'text/markdown',csv:'text/csv',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'};
 function authorized(value,secret){if(typeof value!=='string'||!secret||secret.length<24)return false;const a=Buffer.from(value),b=Buffer.from(secret);return a.length===b.length&&timingSafeEqual(a,b)}
 module.exports=async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('Vary','Origin');
-  if(req.headers.origin===ORIGIN){res.setHeader('Access-Control-Allow-Origin',ORIGIN);res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization')}
-  if(req.method==='OPTIONS')return res.status(req.headers.origin===ORIGIN?204:403).end();
+  if(ORIGINS.has(req.headers.origin)){res.setHeader('Access-Control-Allow-Origin',req.headers.origin);res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization')}
+  if(req.method==='OPTIONS')return res.status(ORIGINS.has(req.headers.origin)?204:403).end();
   if(req.method!=='POST')return res.status(405).json({error:'Chỉ hỗ trợ POST.'});
-  if(req.headers.origin&&req.headers.origin!==ORIGIN)return res.status(403).json({error:'Nguồn truy cập không được cấp quyền.'});
+  if(req.headers.origin&&!ORIGINS.has(req.headers.origin))return res.status(403).json({error:'Nguồn truy cập không được cấp quyền.'});
   const secret=process.env.STUDIO_ACCESS_TOKEN,key=process.env.OPENAI_API_KEY,model=process.env.OPENAI_MODEL;
   if(!secret||secret.length<24||!key||!model)return res.status(503).json({error:'Máy chủ chưa cấu hình OpenAI và mã truy cập.'});
   if(!authorized(req.headers.authorization?.replace(/^Bearer /,''),secret))return res.status(401).json({error:'Mã truy cập xưởng không đúng.'});
