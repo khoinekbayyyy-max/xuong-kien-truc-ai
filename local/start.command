@@ -15,4 +15,4 @@ if [[ ! -f "$CACHE/packages/local/dist/index.js" || ! -x "$CACHE/node_modules/.b
   (cd "$CACHE" && npm ci && npm run build -w @siwc/local)
 fi
 export STUDIO_DEVKIT_DIR="$CACHE"
-exec "$CACHE/node_modules/.bin/electron" "$PWD/main.mjs"
+exec "$CACHE/node_modules/.bin/electron" "$PWD"
