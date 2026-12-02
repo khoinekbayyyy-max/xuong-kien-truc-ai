@@ -1,0 +1,3 @@
+const {contextBridge,ipcRenderer}=require('electron');
+const call=async(name,...args)=>{const r=await ipcRenderer.invoke('studio:'+name,...args);if(!r.ok){const e=new Error(r.error);e.code=r.code;throw e}return r.value};
+contextBridge.exposeInMainWorld('studioLocal',{session:()=>call('session'),signIn:()=>call('signin'),profiles:()=>call('profiles'),addAccount:()=>call('add-account'),selectProfile:id=>call('select-profile',id),disconnect:()=>call('disconnect'),models:()=>call('models'),usage:()=>call('usage'),chat:()=>call('chat'),run:(payload,model)=>call('run',payload,model)});
